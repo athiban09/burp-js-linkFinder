@@ -2,7 +2,6 @@ import burp.api.montoya.http.handler.*;
 import burp.api.montoya.MontoyaApi;
 
 import javax.swing.*;
-import javax.swing.Timer;
 import java.awt.*;
 import java.io.File;
 import java.io.IOException;
@@ -45,12 +44,19 @@ public class FirstHttpHandler implements HttpHandler {
 
     @Override
     public RequestToBeSentAction handleHttpRequestToBeSent(HttpRequestToBeSent requestToBeSent) {
-        return RequestToBeSentAction.continueWith(requestToBeSent);
+                return RequestToBeSentAction.continueWith(requestToBeSent);
+
     }
 
     @Override
     public ResponseReceivedAction handleHttpResponseReceived(HttpResponseReceived responseReceived) {
         String url = responseReceived.initiatingRequest().url();
+
+        boolean inScope = api.scope().isInScope(url);
+
+        if(inScope){
+
+
 //        api.logging().logToOutput(set.size());
         boolean excluded = false;
         if(url.endsWith(".js")){
@@ -66,7 +72,7 @@ public class FirstHttpHandler implements HttpHandler {
 //            if(added){
 //               api.logging().logToOutput("Url : - "+ url);
 //                 Timer time = new Timer(50,e ->
-//                     testArea.append("\n" + "Url Path - " + url)
+//                     testArea.append("\n" + "Url Path - " + url);
 //                 );
 //                 time.setRepeats(false);
 //                 time.start();
@@ -109,16 +115,19 @@ public class FirstHttpHandler implements HttpHandler {
                 Matcher match = pattern.matcher(body);
 
                 while(match.find()){
-                    boolean added2 = set.add("[ "+ url +" ]  ----   "+ "path found  -  " + match.group());
+                    boolean added2 = set.add( match.group());
                     if(added2){
 //                      api.logging().logToOutput("Found : - " + match.group());
-                        testArea.append( "[ "+ url + " ]  --- "+ "url Found - "+ match.group() +"\n");
-
+//                        Timer time = new Timer(50,e ->
+                        testArea.append( match.group() +"\n");
+//                        );
+//                        time.setRepeats(false);
+//                        time.start();
                     }
                 }
 
             }
-//        }
+        }
 
         return ResponseReceivedAction.continueWith(responseReceived);
     }
